@@ -41,24 +41,14 @@ bike_device - pointer to initialized FitnessEquipmentControl instance
 Return value:
 Initialized AntSession
 
-`int GetHRMList(void * p_search_service, void ** devices, int & num_hrm)`
+`int GetDeviceList(void * p_search_service, AntDevice ** devices, int & num_devices)`
 
-Fill array of HeartRateMonitor by current connected Ant devices which a recognized as HR monitor
+Fill array of AntDevice by current connected Ant devices
 Input:
 p_search_service - pointer to running SearchService
 Output:
-devices - array of pointers to HeartRateMonitor instances
-num_hrm - number of connected HR monitors
-
-`int GetBikeList(void * p_search_service, void ** devices, int & num_hrm)`
-
-Fill array of FitnessEquipmentControl by current connected Ant devices which a recognized as "bike"
-Input:
-p_search_service - pointer to running SearchService
-Output:
-devices - array of pointers to FitnessEquipmentControl instances
-num_hrm - number of connected "bikes"
-
+devices - array of pointers to AntDevice
+num_devices - number of connected ant devices
 
 `int CloseSession(AntSession & session)`
 
@@ -111,14 +101,21 @@ struct Telemetry
     Telemetry()
         : hr(-1), cad(-1), spd(-1), pwr(-1) {}
     double hr;
-    double cad;
-    double spd;
-    double pwr;
-
 };
 
 ```
 
+
+```
+
+struct AntDevice
+{
+    AntDevice() : m_type(NONE_Type), m_device(nullptr) {}
+    AntDeviceType m_type;
+    void * m_device;
+};
+
+```
 
 # Design
 
@@ -155,21 +152,34 @@ int main()
     
     // Run SearchService
     std::thread search_thread;
+    std::mutex guard;
     void * search_service;
-    RunSearch(ant_handle, &search_service, search_thread);
+    RunSearch(ant_handle, &search_service, search_thread, guard);
 
     // wait for connection HR monitor
-    void ** hrm_list = new void*[max_channels];
-    memset(hrm_list, 0, max_channels);
+    AntDevice ** device_list = new AntDevice*[max_channels];
+    for (int i = 0; i < max_channels; i++)
+        device_list[i] = new AntDevice();
+
     int num_hrm = 0;
+    int id_hrm[max_channels];
+    memset(id_hrm, -1, max_channels);
+
     while (num_hrm == 0)
     {
+        int num_devices = 0;
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        GetHRMList(search_service, hrm_list, num_hrm);
+        GetDeviceList(search_service, device_list, num_devices);
+        for (int i = 0; i < num_devices; i++)
+            if (device_list[i]->m_type == HRM_Type)
+            {
+                id_hrm[num_hrm] = i;
+                num_hrm++;
+            }
     }
 
     // Init AntSession with connected  HR monitor
-    AntSession ant_session = InitSession(ant_handle, hrm_list[0]);
+    AntSession ant_session = InitSession(ant_handle, &device_list[id_hrm[0]], 1, guard);
 
     // Run TelemetryServer
     std::thread server_thread;
