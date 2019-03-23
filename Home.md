@@ -6,8 +6,11 @@ TrainerControl - is dynamic library which provide service for work with [Ant+](h
 `InitAntService(void ** ant_instanance, int & max_channels)`
 
 Initialize Ant stick instance (via [libUSB](https://github.com/libusb/libusb))
+
 Output:
+
 ant_instanance - in case of success returns pointer to AntStic instance
+
 max_channels - max number of Ant devices which can be connected with Ant stick in same time
 
 `int CloseAntService()`
@@ -17,64 +20,94 @@ Destroy Ant stick instance
 `int RunSearch(void * ant_instanance, void ** pp_search_service, std::thread & thread)`
 
 Run service for find and keep Ant devices
+
 Input:
+
 ant_instanance - pointer to initialized AntStick instance
+
 Output:
+
 pp_search_service - in case of success returns pointer to SearchService
+
 thread - in case of success returns service thread
  
 `int StopSearch(void ** pp_search_service, std::thread & thread)`
 
 Destroy SearchService
+
 Input:
+
 pp_search_service - pointer to SearchService
+
 thread - service thread
 
 `AddDeviceForSearch(void * p_search_service, AntDeviceType type)`
 
 Add request for search device
+
 Input:
+
 p_search_service - pointer to SearchService
+
 type - type of device
 
 
 `AntSession InitSession(void * ant_instanance, void * hrm_device, void * bike_device)`
 
 Initialize AntSession and create TelemetryServer
+
 Input:
+
 ant_instanance - pointer to AntStikc
+
 hrm_device - pointer to initialized HeartRateMonitor instance
+
 bike_device - pointer to initialized FitnessEquipmentControl instance
+
 Return value:
+
 Initialized AntSession
 
 `int GetDeviceList(void * p_search_service, AntDevice ** devices, int & num_devices)`
 
 Fill array of AntDevice by current connected Ant devices
+
 Input:
+
 p_search_service - pointer to running SearchService
+
 Output:
+
 devices - array of pointers to AntDevice
+
 num_devices - number of connected ant devices
 
 `int CloseSession(AntSession & session)`
 
 Destroy AntSession (destroy TelemetryServer but not HR Monitor and "bike")
+
 Input:
+
 session - AntSession for destroy
 
 `int Run(AntSession & session, std::thread & thread)`
 
 Run TelemetryServer
+
 Input:
+
 session - AntSession
+
 thread - thread for TelemetryServer
 
 `int Stop(AntSession & session, std::thread & thread)`
 
 Stop TelemetryServer
+
 Input:
+
 session - AntSession
+
 thread - thread for TelemetryServer
 
 
@@ -82,8 +115,11 @@ thread - thread for TelemetryServer
 
 Returns current value of telemetry
 Input:
+
 session - AntSession
+
 Return value:
+
 current value of telemetry
 
 ### Structures declared in separate header - structures.h
