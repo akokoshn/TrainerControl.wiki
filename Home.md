@@ -17,13 +17,15 @@ max_channels - max number of Ant devices which can be connected with Ant stick i
 
 Destroy Ant stick instance
 
-`int RunSearch(void * ant_instanance, void ** pp_search_service, std::thread & thread)`
+`int RunSearch(void * ant_instanance, void ** pp_search_service, std::thread & thread, std::mutex & guard)`
 
 Run service for find and keep Ant devices
 
 Input:
 
 ant_instanance - pointer to initialized AntStick instance
+
+guard - instance of std::mutex
 
 Output:
 
@@ -52,7 +54,7 @@ p_search_service - pointer to SearchService
 type - type of device
 
 
-`AntSession InitSession(void * ant_instanance, void * hrm_device, void * bike_device)`
+`AntSession InitSession(void * ant_instanance, AntDevice ** devices, int num_devices, std::mutex & guard)`
 
 Initialize AntSession and create TelemetryServer
 
@@ -60,9 +62,12 @@ Input:
 
 ant_instanance - pointer to AntStikc
 
-hrm_device - pointer to initialized HeartRateMonitor instance
+device - array of pointers to initialized AntChannel instance
 
-bike_device - pointer to initialized FitnessEquipmentControl instance
+num_devices - number of pointers to initialized AntChannel instance
+
+guard - instance of std::mutex
+
 
 Return value:
 
