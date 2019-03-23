@@ -30,6 +30,13 @@ Input:
 pp_search_service - pointer to SearchService
 thread - service thread
 
+`AddDeviceForSearch(void * p_search_service, AntDeviceType type)`
+
+Add request for search device
+Input:
+p_search_service - pointer to SearchService
+type - type of device
+
 
 `AntSession InitSession(void * ant_instanance, void * hrm_device, void * bike_device)`
 
