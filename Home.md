@@ -3,129 +3,142 @@ TrainerControl - is dynamic library which provide service for work with [Ant+](h
 # API (not stable)
 ### Functions declared in TrainerCondrol.h
 
-`InitAntService(void ** ant_instanance, int & max_channels)`
+1. **`int InitAntService(void ** ant_instanance, int & max_channels)`**
 
-Initialize Ant stick instance (via [libUSB](https://github.com/libusb/libusb))
+    Initialize Ant stick instance (via [libUSB](https://github.com/libusb/libusb))
 
-Output:
+    Output:
 
-`ant_instanance` - in case of success returns pointer to AntStic instance
+    `ant_instanance` - in case of success returns pointer to AntStic instance
 
-`max_channels` - max number of Ant devices which can be connected with Ant stick in same time
+    `max_channels` - max number of Ant devices which can be connected with Ant stick in same time
 
-`int CloseAntService()`
 
-Destroy Ant stick instance
 
-`int RunSearch(void * ant_instanance, void ** pp_search_service, std::thread & thread, std::mutex & guard)`
+2. **`int CloseAntService()`**
 
-Run service for find and keep Ant devices
+    Destroy Ant stick instance
 
-Input:
+3. **`int RunSearch(void * ant_instanance, void ** pp_search_service, std::thread & thread, std::mutex & guard)`**
 
-`ant_instanance` - pointer to initialized AntStick instance
+    Run service for find and keep Ant devices
 
-`guard` - instance of std::mutex
+    Input:
 
-Output:
+    `ant_instanance` - pointer to initialized AntStick instance
 
-`pp_search_service` - in case of success returns pointer to SearchService
+    `guard` - instance of std::mutex
 
-`thread` - in case of success returns service thread
+    Output:
+
+    `pp_search_service` - in case of success returns pointer to SearchService
+
+    `thread` - in case of success returns service thread
  
-`int StopSearch(void ** pp_search_service, std::thread & thread)`
 
-Destroy SearchService
+4. **`int StopSearch(void ** pp_search_service, std::thread & thread)`**
 
-Input:
+    Destroy SearchService
 
-`pp_search_service` - pointer to SearchService
+    Input:
 
-`thread` - service thread
+    `pp_search_service` - pointer to SearchService
 
-`AddDeviceForSearch(void * p_search_service, AntDeviceType type)`
-
-Add request for search device
-
-Input:
-
-`p_search_service` - pointer to SearchService
-
-`type` - type of device
+    `thread` - service thread
 
 
-`AntSession InitSession(void * ant_instanance, AntDevice ** devices, int num_devices, std::mutex & guard)`
+5. **`int AddDeviceForSearch(void * p_search_service, AntDeviceType type)`**
 
-Initialize AntSession and create TelemetryServer
+    Add request for search device
 
-Input:
+    Input:
 
-`ant_instanance` - pointer to AntStikc
+    `p_search_service` - pointer to SearchService
 
-`deviceы` - array of pointers to initialized AntChannel instance
-
-`num_devices` - number of pointers to initialized AntChannel instance
-
-`guard` - instance of std::mutex
+    `type` - type of device
 
 
-Return value:
 
-Initialized AntSession
+6. **`AntSession InitSession(void * ant_instanance, AntDevice ** devices, int num_devices, std::mutex & guard)`**
 
-`int GetDeviceList(void * p_search_service, AntDevice ** devices, int & num_devices)`
+    Initialize AntSession and create TelemetryServer
 
-Fill array of AntDevice by current connected Ant devices
+    Input:
 
-Input:
+    `ant_instanance` - pointer to AntStikc
 
-`p_search_service` - pointer to running SearchService
+    `deviceы` - array of pointers to initialized AntChannel instance
 
-Output:
+    `num_devices` - number of pointers to initialized AntChannel instance
 
-`devices` - array of pointers to AntDevice
-
-`num_devices` - number of connected ant devices
-
-`int CloseSession(AntSession & session)`
-
-Destroy AntSession (destroy TelemetryServer but not HR Monitor and "bike")
-
-Input:
-
-`session` - AntSession for destroy
-
-`int Run(AntSession & session, std::thread & thread)`
-
-Run TelemetryServer
-
-Input:
-
-`session` - AntSession
-
-`thread` - thread for TelemetryServer
-
-`int Stop(AntSession & session, std::thread & thread)`
-
-Stop TelemetryServer
-
-Input:
-
-`session` - AntSession
-
-`thread` - thread for TelemetryServer
+    `guard` - instance of std::mutex
 
 
-`Telemetry GetTelemetry(AntSession & session)`
+    Return value:
 
-Returns current value of telemetry
-Input:
+    Initialized AntSession
 
-`session` - AntSession
 
-Return value:
+7. **`int GetDeviceList(void * p_search_service, AntDevice ** devices, unsigned int & num_devices, unsigned int & num_active_devices)`**
 
-current value of telemetry
+    Fill array of AntDevice by current connected Ant devices
+
+    Input:
+
+    `p_search_service` - pointer to running SearchService
+
+    Output:
+
+    `devices` - array of pointers to AntDevice
+
+    `num_devices` - number of registered ant channels (more or equal `num_active_devices`) 
+
+    `num_active_devices` - number of connected ant devices
+
+
+8. **`int CloseSession(AntSession & session)`**
+
+    Destroy AntSession (destroy TelemetryServer but not HR Monitor and "bike")
+
+    Input:
+
+    `session` - AntSession for destroy
+
+
+9. **`int Run(AntSession & session, std::thread & thread)`**
+
+    Run TelemetryServer
+
+    Input:
+
+    `session` - AntSession
+
+    `thread` - thread for TelemetryServer
+
+
+10. **`int Stop(AntSession & session, std::thread & thread)`**
+
+    Stop TelemetryServer
+
+    Input:
+
+    `session` - AntSession
+
+    `thread` - thread for TelemetryServer
+
+
+
+11. **`Telemetry GetTelemetry(AntSession & session)`**
+
+    Returns current value of telemetry
+
+    Input:
+
+    `session` - AntSession
+
+    Return value:
+
+    current value of telemetry
 
 ### Structures declared in separate header - structures.h
 
